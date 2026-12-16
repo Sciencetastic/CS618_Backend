@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { Header } from '../components/Header.jsx'
 import { Post } from '../components/Post.jsx'
+import { PostStats } from '../components/PostStats.jsx'
 import { getPostById } from '../api/posts.js'
+import { useEffect } from 'react'
+import { postTrackEvent } from '../api/events.js'
 import { getUserInfo } from '../api/users.js'
 import { Helmet } from 'react-helmet-async'
 export function ViewPost({ postId }) {
@@ -11,7 +14,54 @@ export function ViewPost({ postId }) {
     queryKey: ['post', postId],
     queryFn: () => getPostById(postId),
   })
+
   const post = postQuery.data
+  const visiblePostId = post?._id
+  const queryClient = useQueryClient()
+  const { mutateAsync: trackEvent } = useMutation({
+    mutationFn: postTrackEvent,
+  })
+
+  useEffect(() => {
+    if (!visiblePostId) return
+
+    let started
+    let ended = false
+    const session = window.crypto.randomUUID()
+    const track = (action) =>
+      trackEvent({ postId: visiblePostId, session, action })
+    const timer = window.setTimeout(() => {
+      started = track('startView')
+      void started
+        .then(async () => {
+          await queryClient.invalidateQueries({
+            queryKey: ['totalViews', visiblePostId],
+          })
+          await queryClient.invalidateQueries({
+            queryKey: ['dailyViews', visiblePostId],
+          })
+        })
+        .catch((error) => console.error('Could not record post view', error))
+    }, 1000)
+    const end = () => {
+      window.clearTimeout(timer)
+      if (!started || ended) return
+      ended = true
+      void started
+        .then(() => track('endView'))
+        .then(() =>
+          queryClient.invalidateQueries({
+            queryKey: ['dailyDurations', visiblePostId],
+          }),
+        )
+        .catch((error) => console.error('Could not finish post view', error))
+    }
+    window.addEventListener('pagehide', end)
+    return () => {
+      window.removeEventListener('pagehide', end)
+      end()
+    }
+  }, [visiblePostId, queryClient, trackEvent])
   const userInfoQuery = useQuery({
     queryKey: ['users', post?.author],
     queryFn: () => getUserInfo(post?.author),
@@ -48,7 +98,14 @@ export function ViewPost({ postId }) {
       <Link to='/'>Back to main page</Link>
       <br />
       <hr />
-      {post ? <Post {...post} fullPost /> : `Post with id${postId} not found.`}
+      {post ? (
+        <div>
+          <Post {...post} fullPost id={postId} author={userInfo} />
+          <hr /> <PostStats postId={postId} />
+        </div>
+      ) : (
+        `Post with id${postId} not found.`
+      )}
     </div>
   )
 }

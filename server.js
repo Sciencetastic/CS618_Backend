@@ -22,14 +22,14 @@ async function createProdServer() {
     ),
   )
   app.use('*', async (req, res, next) => {
-    if (req.originalUrl === '/sitemap.xml') {
-      const sitemap = await generateSitemap()
-      return res
-        .status(200)
-        .set({ 'Content-Type': 'application/xml' })
-        .end(sitemap)
-    }
     try {
+      if (req.originalUrl === '/sitemap.xml') {
+        const sitemap = await generateSitemap()
+        return res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml' })
+          .end(sitemap)
+      }
       let template = fs.readFileSync(
         path.resolve(__dirname, 'dist/client/index.html'),
         'utf-8',
@@ -55,14 +55,14 @@ async function createDevServer() {
   })
   app.use(vite.middlewares)
   app.use('*', async (req, res, next) => {
-    if (req.originalUrl === '/sitemap.xml') {
-      const sitemap = await generateSitemap()
-      return res
-        .status(200)
-        .set({ 'Content-Type': 'application/xml' })
-        .end(sitemap)
-    }
     try {
+      if (req.originalUrl === '/sitemap.xml') {
+        const sitemap = await generateSitemap()
+        return res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml' })
+          .end(sitemap)
+      }
       const templateHtml = fs.readFileSync(
         path.resolve(__dirname, 'index.html'),
         'utf-8',

@@ -1,10 +1,7 @@
-const backendUrl =
-  import.meta.env.SSR && import.meta.env.DEV
-    ? 'http://127.0.0.1:3000/api/v1'
-    : import.meta.env.VITE_BACKEND_URL
+import { backendUrl } from './backendUrl.js'
 
 export const signup = async ({ username, password }) => {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/user/signup`, {
+  const res = await fetch(`${backendUrl}/user/signup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
@@ -13,7 +10,7 @@ export const signup = async ({ username, password }) => {
   return await res.json()
 }
 export const login = async ({ username, password }) => {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/user/login`, {
+  const res = await fetch(`${backendUrl}/user/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),

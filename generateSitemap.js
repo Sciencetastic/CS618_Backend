@@ -4,7 +4,12 @@ dotenv.config()
 /* eslint-env node */
 const baseUrl = process.env.FRONTEND_URL
 export async function generateSitemap() {
-  const postsRequest = await fetch(`${process.env.VITE_BACKEND_URL}/posts`)
+  const backendUrl =
+    process.env.NODE_ENV === 'production'
+      ? process.env.VITE_BACKEND_URL
+      : 'http://127.0.0.1:3000/api/v1'
+  const postsRequest = await fetch(backendUrl + '/posts')
+  if (!postsRequest.ok) throw new Error('Could not load posts for sitemap')
   const posts = await postsRequest.json()
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -1,0 +1,5 @@
+{
+  "schema": "https://bug-free-robot-rpgpvpgvx4q25pjq-3000.app.github.dev/graphql",
+  "documents": "src/api/graphql/**/*.{js,jsx}"
+}
+ 

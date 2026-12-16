@@ -5,7 +5,7 @@ export function PostList({ posts = [] }) {
   return (
     <div>
       {posts.map((post) => (
-        <Fragment key={post._id}>
+        <Fragment key={post.id ?? post._id}>
           <Post {...post} />
           <hr />
         </Fragment>

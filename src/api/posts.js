@@ -1,7 +1,4 @@
-const backendUrl =
-  import.meta.env.SSR && import.meta.env.DEV
-    ? 'http://127.0.0.1:3000/api/v1'
-    : import.meta.env.VITE_BACKEND_URL
+import { backendUrl } from './backendUrl.js'
 
 export const getPosts = async (queryParams) => {
   const res = await fetch(
@@ -16,7 +13,7 @@ export const getPostById = async (postId) => {
 }
 
 export const createPost = async (token, post) => {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/posts`, {
+  const res = await fetch(`${backendUrl}/posts`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
